@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyllabAI — Syllabus-to-Calendar Converter & Academic Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                            950: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.5);
+        }
+
+        /* Smooth transitions */
+        .tab-transition {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(99, 102, 241, 0.5); }
+            50% { border-color: rgba(99, 102, 241, 1); }
+        }
+        . scanning-effect {
+            animation: pulse-border 1.5s infinite;
+        }
+
+        .glass-panel {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans min-h-screen flex flex-col selection:bg-brand-500 selection:text-white transition-colors duration-200">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/85 glass-panel">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchMainTab('converter')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 via-brand-600 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-brand-500/25">
+                    <i data-lucide="calendar-sparkles" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-display font-bold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300">SyllabAI</span>
+                        <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800">v2.4 Smart Parser</span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Syllabus-to-Calendar & Academic Workspace</p>
+                </div>
+            </div>
+
+            <!-- Main Navigation Pills -->
+            <nav class="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/60 dark:border-slate-700/60">
+                <button id="nav-converter" onclick="switchMainTab('converter')" class="flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-sm">
+                    <i data-lucide="wand-2" class="w-4 h-4"></i>
+                    <span>1. Extract & Review</span>
+                    <span id="badge-extracted-count" class="ml-1 px-1.5 py-0.2 text-xs rounded-full bg-brand-50 dark:bg-brand-950/80 text-brand-600 dark:text-brand-400 font-semibold">0</span>
+                </button>
+                <button id="nav-dashboard" onclick="switchMainTab('dashboard')" class="flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                    <span>2. Academic Dashboard</span>
+                    <span id="badge-dashboard-count" class="ml-1 px-1.5 py-0.2 text-xs rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold">0</span>
+                </button>
+            </nav>
+
+            <!-- Quick Actions & Theme Toggle -->
+            <div class="flex items-center gap-2">
+                <button onclick="openExportModal()" class="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-500 text-white shadow-sm shadow-brand-500/20 transition-all">
+                    <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                    <span>Google Calendar Export</span>
+                </button>
+                <button onclick="toggleTheme()" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Toggle Dark/Light Mode">
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                    <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-700"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ========================================== -->
+        <!-- VIEW 1: SYLLABUS CONVERTER & REVIEW ENGINE -->
+        <!-- ========================================== -->
+        <section id="view-converter" class="space-y-6">
+            
+            <!-- Hero Banner / Quick Guide -->
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-700 p-6 text-white shadow-lg">
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="space-y-2 max-w-2xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-medium">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
+                            <span>Instant Syllabus Date & Grade Weight Extraction</span>
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl font-display font-bold tracking-tight">Turn messy course syllabi into an organized semester plan.</h1>
+                        <p class="text-indigo-100 text-sm sm:text-base">Paste your syllabus text, drop a file, or try a preset course below. Our parser detects assignments, exams, readings, and grade weights automatically.</p>
+                    </div>
+                    <!-- Preset Sample Course Buttons -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-4 flex flex-col gap-2.5 min-w-[270px]">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-200 flex items-center gap-1.5">
+                            <i data-lucide="flask-conical" class="w-3.5 h-3.5"></i>
+                            Try Instant Sample Syllabi
+                        </span>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2">
+                            <button onclick="loadSampleSyllabus('CS101')" class="flex items-center justify-between px-3 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-left text-xs font-medium transition-all group">
+                                <span class="flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                                    <span>CS 101: Intro to AI & Python</span>
+                                </span>
+                                <i data-lucide="arrow-right" class="w-3.5 h-3.5 opacity-60 group-hover:translate-x-0.5 transition-transform"></i>
+                            </button>
+                            <button onclick="loadSampleSyllabus('BIO204')" class="flex items-center justify-between px-3 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-left text-xs font-medium transition-all group">
+                                <span class="flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                    <span>BIO 204: Cellular Biology</span>
+                                </span>
+                                <i data-lucide="arrow-right" class="w-3.5 h-3.5 opacity-60 group-hover:translate-x-0.5 transition-transform"></i>
+                            </button>
+                            <button onclick="loadSampleSyllabus('HIST110')" class="flex items-center justify-between px-3 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-left text-xs font-medium transition-all group">
+                                <span class="flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                                    <span>HIST 110: Modern World History</span>
+                                </span>
+                                <i data-lucide="arrow-right" class="w-3.5 h-3.5 opacity-60 group-hover:translate-x-0.5 transition-transform"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main 2-Column Split: Left Input Zone | Right Extracted Review Table -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- LEFT COLUMN: Syllabus Input & Parser Settings (5 cols) -->
+                <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 rounded-lg bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400">
+                                <i data-lucide="file-text" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h2 class="font-display font-bold text-base">Syllabus Input Zone</h2>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Paste raw syllabus text or upload a file</p>
+                            </div>
+                        </div>
+                        <button onclick="clearInput()" class="text-xs text-slate-400 hover:text-rose-500 flex items-center gap-1 transition-colors" title="Clear input">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            <span>Clear</span>
+                        </button>
+                    </div>
+
+                    <div class="p-4 sm:p-5 space-y-4">
+                        <!-- Course Metadata Row -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Course Code / Tag</label>
+                                <input id="input-course-code" type="text" value="CS 101" placeholder="e.g. CS 101, BIO 204" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Default Term Year</label>
+                                <select id="input-term-year" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                    <option value="2025">Spring / Fall 2025</option>
+                                    <option value="2026">Spring / Fall 2026</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Drag and Drop Upload Box -->
+                        <div id="dropzone" class="relative border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-brand-500 dark:hover:border-brand-400 rounded-xl p-4 text-center transition-all cursor-pointer bg-slate-50/50 dark:bg-slate-800/30 group" onclick="document.getElementById('file-upload').click()">
+                            <input id="file-upload" type="file" accept=".txt,.pdf,.docx,.md,.csv" class="hidden" onchange="handleFileUpload(event)">
+                            <div class="flex flex-col items-center justify-center gap-1.5">
+                                <div class="w-9 h-9 rounded-full bg-brand-50 dark:bg-brand-950/90 text-brand-600 dark:text-brand-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                                </div>
+                                <div class="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                    <span class="text-brand-600 dark:text-brand-400 font-semibold">Click to upload</span> or drag & drop syllabus
+                                </div>
+                                <p class="text-[11px] text-slate-400">Supports .TXT, .MD, or simulated .PDF / .DOCX extraction</p>
+                                <div id="uploaded-file-pill" class="hidden mt-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                                    <span id="uploaded-file-name">syllabus.pdf</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Raw Syllabus Textarea -->
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="syllabus-textarea" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Syllabus Schedule Text</label>
+                                <span id="char-count" class="text-[11px] text-slate-400">0 lines</span>
+                            </div>
+                            <textarea id="syllabus-textarea" rows="11" oninput="updateLineCount()" placeholder="Paste your syllabus schedule here...&#10;&#10;Example lines our engine detects:&#10;- Feb 14, 2025: Problem Set 1 Due (5%)&#10;- March 10: Midterm Exam 1 (20%)&#10;- Week 4 (2025-03-22): Read Chapter 4 & 5 - Neural Networks&#10;- Apr 28, 2025: Final Capstone Project Proposal (150 pts)" class="w-full p-3.5 rounded-xl text-xs sm:text-sm font-mono leading-relaxed bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 resize-y"></textarea>
+                        </div>
+
+                        <!-- Extract Action Button -->
+                        <button id="btn-extract" onclick="extractSyllabusEvents()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-semibold text-sm shadow-md shadow-brand-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.99]">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            <span>Extract Dates, Readings & Deadlines</span>
+                        </button>
+
+                        <!-- Smart Detection Legend -->
+                        <div class="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                            <span>Auto-categorizes:</span>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2 py-0.5 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 font-medium">Exams</span>
+                                <span class="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium">Assignments</span>
+                                <span class="px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-600 dark:text-purple-400 font-medium">Projects</span>
+                                <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-medium">Readings</span>
+                                <span class="px-2 py-0.5 rounded-md bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 font-medium">Quizzes</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: Interactive Review & Edit Table (7 cols) -->
+                <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col overflow-hidden">
+                    
+                    <!-- Table Header & Toolbar -->
+                    <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400">
+                                <i data-lucide="list-checks" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h2 class="font-display font-bold text-base">Extracted Schedule Review</h2>
+                                    <span id="review-course-badge" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">All Courses</span>
+                                </div>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Click any cell to edit titles, dates, categories, or weights before syncing</p>
+                            </div>
+                        </div>
+
+                        <!-- Add Manual Item & Bulk Actions -->
+                        <div class="flex items-center gap-2">
+                            <button onclick="addManualExtractedItem()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1.5 transition-colors">
+                                <i data-lucide="plus" class="w-3.5 h-3.5 text-brand-500"></i>
+                                <span>Add Row</span>
+                            </button>
+                            <button onclick="syncToDashboard()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm shadow-emerald-500/20 flex items-center gap-1.5 transition-all">
+                                <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
+                                <span>Sync to Dashboard</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Category Summary Strip & Filter Bar -->
+                    <div class="px-4 sm:px-5 py-3 bg-slate-50/80 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                        <!-- Filter Pills -->
+                        <div class="flex flex-wrap items-center gap-1.5" id="review-filter-bar">
+                            <button onclick="setReviewFilter('ALL')" data-filter="ALL" class="review-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-brand-600 text-white">All (<span id="count-ALL">0</span>)</button>
+                            <button onclick="setReviewFilter('Exam')" data-filter="Exam" class="review-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-400">Exams (<span id="count-Exam">0</span>)</button>
+                            <button onclick="setReviewFilter('Assignment')" data-filter="Assignment" class="review-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-amber-400">Assignments (<span id="count-Assignment">0</span>)</button>
+                            <button onclick="setReviewFilter('Project')" data-filter="Project" class="review-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-purple-400">Projects (<span id="count-Project">0</span>)</button>
+                            <button onclick="setReviewFilter('Quiz')" data-filter="Quiz" class="review-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-cyan-400">Quizzes (<span id="count-Quiz">0</span>)</button>
+                            <button onclick="setReviewFilter('Reading')" data-filter="Reading" class="review-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-emerald-400">Readings (<span id="count-Reading">0</span>)</button>
+                        </div>
+
+                        <!-- Total Detected Weight Indicator -->
+                        <div class="flex items-center gap-2 text-xs">
+                            <span class="text-slate-500 dark:text-slate-400">Total Grade Weight:</span>
+                            <span id="total-weight-pill" class="font-bold px-2 py-0.5 rounded-md bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400 border border-brand-200 dark:border-brand-800">0%</span>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Editable Table -->
+                    <div class="overflow-x-auto max-h-[500px] overflow-y-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="sticky top-0 z-10 bg-slate-100/95 dark:bg-slate-800/95 backdrop-blur-sm text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                                <tr>
+                                    <th class="py-3 pl-4 pr-2 w-8">
+                                        <input type="checkbox" id="select-all-checkbox" checked onchange="toggleSelectAll(this.checked)" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500 cursor-pointer">
+                                    </th>
+                                    <th class="py-3 px-2 w-24">Course</th>
+                                    <th class="py-3 px-2 min-w-[180px]">Event / Task Title</th>
+                                    <th class="py-3 px-2 w-32">Category</th>
+                                    <th class="py-3 px-2 w-36">Due Date</th>
+                                    <th class="py-3 px-2 w-24">Weight</th>
+                                    <th class="py-3 pl-2 pr-4 text-right w-20">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="extracted-table-body" class="divide-y divide-slate-200/70 dark:divide-slate-800 text-xs sm:text-sm">
+                                <!-- Populated via JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Empty State (shown if 0 items) -->
+                    <div id="extracted-empty-state" class="hidden p-12 text-center space-y-3">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto flex items-center justify-center">
+                            <i data-lucide="calendar-search" class="w-6 h-6"></i>
+                        </div>
+                        <div class="max-w-xs mx-auto space-y-1">
+                            <h3 class="font-semibold text-sm text-slate-700 dark:text-slate-200">No events extracted yet</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Load one of the sample syllabi above or paste your syllabus text on the left and click Extract.</p>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Export & Sync Action Bar -->
+                    <div class="p-4 sm:p-5 bg-slate-50 dark:bg-slate-900/90 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i>
+                            <span><strong id="selected-count-label">0</strong> items selected for export & dashboard sync</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
+                            <button onclick="downloadICSFile()" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center gap-2 transition-colors">
+                                <i data-lucide="download" class="w-4 h-4 text-brand-500"></i>
+                                <span>Download .ICS File</span>
+                            </button>
+                            <button onclick="openExportModal()" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-500 text-white shadow-sm flex items-center justify-center gap-2 transition-colors">
+                                <i data-lucide="external-link" class="w-4 h-4"></i>
+                                <span>Google Calendar Links</span>
+                            </button>
+                            <button onclick="syncAndGoToDashboard()" class="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all">
+                                <span>Open Academic Dashboard</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW 2: PERSONAL ACADEMIC DASHBOARD        -->
+        <!-- ========================================== -->
+        <section id="view-dashboard" class="hidden space-y-6">
+            
+            <!-- Top KPI Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Card 1: Semester Progress -->
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Course Completion</span>
+                        <div class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400">
+                            <i data-lucide="check-circle" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="my-3">
+                        <div class="flex items-baseline justify-between">
+                            <span id="kpi-completion-rate" class="text-2xl sm:text-3xl font-display font-bold">0%</span>
+                            <span id="kpi-completion-fraction" class="text-xs text-slate-500 dark:text-slate-400">0 of 0 tasks done</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 mt-2 overflow-hidden">
+                            <div id="kpi-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-400">Check off items in the task list below</p>
+                </div>
+
+                <!-- Card 2: Upcoming High-Stakes Exams & Projects -->
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Major Assessments</span>
+                        <div class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/80 text-rose-600 dark:text-rose-400">
+                            <i data-lucide="flame" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="my-3">
+                        <span id="kpi-exams-count" class="text-2xl sm:text-3xl font-display font-bold">0</span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400 ml-1">Exams & Projects remaining</span>
+                    </div>
+                    <p id="kpi-next-exam-label" class="text-[11px] text-rose-600 dark:text-rose-400 font-medium truncate">No upcoming exams scheduled</p>
+                </div>
+
+                <!-- Card 3: Active Courses Tracked -->
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Synced Courses</span>
+                        <div class="p-2 rounded-xl bg-brand-50 dark:bg-brand-950/80 text-brand-600 dark:text-brand-400">
+                            <i data-lucide="book-open" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="my-3">
+                        <span id="kpi-courses-count" class="text-2xl sm:text-3xl font-display font-bold">0</span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400 ml-1">Active syllabi in workspace</span>
+                    </div>
+                    <div id="kpi-course-tags" class="flex flex-wrap gap-1 overflow-hidden max-h-5">
+                        <!-- Dynamic badges -->
+                    </div>
+                </div>
+
+                <!-- Card 4: Busiest Week / Workload Alert -->
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Peak Workload Week</span>
+                        <div class="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/80 text-amber-600 dark:text-amber-400">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="my-3">
+                        <span id="kpi-peak-week" class="text-xl sm:text-2xl font-display font-bold">—</span>
+                        <p id="kpi-peak-details" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">0 deliverables due</p>
+                    </div>
+                    <p class="text-[11px] text-amber-600 dark:text-amber-400 font-medium">Plan ahead for heavy weeks</p>
+                </div>
+            </div>
+
+            <!-- Middle Grid: Interactive Monthly Calendar (7 cols) + Countdown Timeline & Workload Chart (5 cols) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Interactive Monthly Calendar (7 cols) -->
+                <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
+                    <!-- Calendar Header -->
+                    <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 rounded-lg bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400">
+                                <i data-lucide="calendar" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h2 id="calendar-month-title" class="font-display font-bold text-base sm:text-lg">February 2025</h2>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Click any date cell to inspect or add deadlines</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <!-- Course Filter Dropdown -->
+                            <select id="dashboard-course-filter" onchange="renderDashboard()" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none">
+                                <option value="ALL">All Courses</option>
+                            </select>
+                            <!-- Month Navigation -->
+                            <div class="flex items-center rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+                                <button onclick="changeCalendarMonth(-1)" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Previous Month">
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="jumpToActiveMonth()" class="px-2.5 py-1.5 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border-x border-slate-200 dark:border-slate-700">
+                                    Jump to Tasks
+                                </button>
+                                <button onclick="changeCalendarMonth(1)" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Next Month">
+                                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Days of Week Row -->
+                    <div class="grid grid-cols-7 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 py-2">
+                        <div>Sun</div>
+                        <div>Mon</div>
+                        <div>Tue</div>
+                        <div>Wed</div>
+                        <div>Thu</div>
+                        <div>Fri</div>
+                        <div>Sat</div>
+                    </div>
+
+                    <!-- Calendar Grid Cells -->
+                    <div id="calendar-grid" class="grid grid-cols-7 divide-x divide-y divide-slate-200/70 dark:divide-slate-800/80 flex-1 min-h-[380px]">
+                        <!-- Populated dynamically -->
+                    </div>
+
+                    <!-- Selected Day Detail Drawer inside Calendar -->
+                    <div id="calendar-day-detail" class="p-4 bg-slate-50/90 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <span id="selected-date-heading" class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">Select a date on the calendar</span>
+                            <div id="selected-date-events" class="text-xs text-slate-600 dark:text-slate-300">
+                                Click any day with colored badges to inspect deliverables due on that day.
+                            </div>
+                        </div>
+                        <button onclick="openExportModal()" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-brand-500 flex items-center gap-1.5 shadow-sm">
+                            <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-brand-500"></i>
+                            <span>Export Month (.ICS)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Column: Workload Distribution Heatmap & Upcoming Deadlines Timeline (5 cols) -->
+                <div class="lg:col-span-5 space-y-6">
+                    
+                    <!-- Weekly Workload Distribution Chart -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <div class="p-2 rounded-lg bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400">
+                                    <i data-lucide="activity" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-bold text-base">Semester Workload Heatmap</h3>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Deliverables & grade weight intensity by week</p>
+                                </div>
+                            </div>
+                            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500">By Week</span>
+                        </div>
+
+                        <!-- Bar Chart Container -->
+                        <div id="workload-chart-container" class="pt-2 pb-1 space-y-2.5 max-h-[210px] overflow-y-auto pr-1">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Priority Deadlines Countdown Timeline -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <div class="p-2 rounded-lg bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400">
+                                    <i data-lucide="timer" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-bold text-base">Upcoming Deadlines Timeline</h3>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Chronological countdown & quick Google Calendar add</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="upcoming-timeline-list" class="space-y-3 max-h-[290px] overflow-y-auto pr-1">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Bottom Section: Master Academic Checklist & Progress Tracker -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="p-2 rounded-lg bg-purple-50 dark:bg-purple-950 text-purple-600 dark:text-purple-400">
+                            <i data-lucide="check-square" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-base">Master Academic Task Checklist</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Track your completed readings, assignments, and exams across all synced syllabi</p>
+                        </div>
+                    </div>
+
+                    <!-- Search & Status Filter -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="relative">
+                            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input id="dashboard-search" type="text" oninput="renderDashboardChecklist()" placeholder="Search tasks or chapters..." class="pl-8 pr-3 py-1.5 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <select id="dashboard-status-filter" onchange="renderDashboardChecklist()" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                            <option value="ALL">All Statuses</option>
+                            <option value="PENDING">Pending Only</option>
+                            <option value="COMPLETED">Completed Only</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Checklist Table -->
+                <div class="overflow-x-auto max-h-[420px] overflow-y-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="sticky top-0 bg-slate-50 dark:bg-slate-800/90 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                            <tr>
+                                <th class="py-3 pl-5 pr-2 w-10">Done</th>
+                                <th class="py-3 px-3">Course</th>
+                                <th class="py-3 px-3">Deliverable / Reading Title</th>
+                                <th class="py-3 px-3">Category</th>
+                                <th class="py-3 px-3">Due Date</th>
+                                <th class="py-3 px-3">Grade Weight</th>
+                                <th class="py-3 pl-3 pr-5 text-right">Google Calendar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboard-checklist-body" class="divide-y divide-slate-200/60 dark:divide-slate-800 text-xs sm:text-sm">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- ===================================================== -->
+    <!-- GOOGLE CALENDAR & .ICS EXPORT MODAL                   -->
+    <!-- ===================================================== -->
+    <div id="export-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+            <!-- Modal Header -->
+            <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400 flex items-center justify-center">
+                        <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-lg">Export to Google Calendar & Apple/Outlook</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Import all events at once via .ICS or add individual events directly to Google Calendar</p>
+                    </div>
+                </div>
+                <button onclick="closeExportModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-5 overflow-y-auto space-y-5">
+                <!-- Option 1: Bulk Universal .ICS File Download -->
+                <div class="p-4 rounded-xl bg-gradient-to-r from-brand-50 to-indigo-50 dark:from-brand-950/60 dark:to-indigo-950/60 border border-brand-200 dark:border-brand-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-brand-600 text-white">Recommended for Bulk Import</span>
+                            <h4 class="font-semibold text-sm text-slate-900 dark:text-white">Universal .ICS Calendar File</h4>
+                        </div>
+                        <p class="text-xs text-slate-600 dark:text-slate-300">Downloads a single standard <code class="font-mono">.ics</code> file containing all <strong id="modal-export-count">0</strong> selected syllabus dates with reminders.</p>
+                    </div>
+                    <button onclick="downloadICSFile()" class="shrink-0 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold shadow-md shadow-brand-500/20 flex items-center gap-2">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Download .ICS File</span>
+                    </button>
+                </div>
+
+                <!-- Option 2: Direct One-Click Google Calendar Quick-Add Links -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Direct Google Calendar Quick-Add Links</h4>
+                        <span class="text-[11px] text-slate-400">Opens pre-filled event in Google Calendar</span>
+                    </div>
+                    <div id="modal-gcal-links-list" class="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl max-h-64 overflow-y-auto">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-4 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+                <span>Tip: In Google Calendar, go to Settings → Import & Export to upload the .ICS file.</span>
+                <button onclick="closeExportModal()" class="px-4 py-1.5 rounded-xl font-semibold bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 hover:opacity-90">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Toast Notification -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================== -->
+    <!-- APPLICATION LOGIC & SMART SYLLABUS PARSER             -->
+    <!-- ===================================================== -->
+    <script>
+        // --- 1. SAMPLE SYLLABI PRESETS ---
+        const SAMPLE_SYLLABI = {
+            CS101: {
+                courseCode: 'CS 101',
+                year: '2025',
+                text: `CS 101: INTRODUCTION TO ARTIFICIAL INTELLIGENCE & PYTHON
+Term: Spring 2025 | Instructor: Dr. Elena Vance
+
+COURSE SCHEDULE & DELIVERABLES:
+- Feb 05, 2025: Read Chapter 1 & 2 - Python Foundations & Search Algorithms
+- Feb 12, 2025: Problem Set 1: Uninformed Search Due (8%)
+- Feb 19, 2025: Quiz 1: Python Data Structures & Heuristics (5%)
+- Feb 26, 2025: Read Chapter 3 - Adversarial Search & Games
+- Mar 05, 2025: Assignment 2: Pacman Minimax Agent Due (10%)
+- Mar 12, 2025: Midterm Exam 1 - Search & Logic (20%)
+- Mar 19, 2025: Read Chapter 4 & 5 - Probability & Bayesian Networks
+- Mar 26, 2025: Problem Set 3: Markov Decision Processes (10%)
+- Apr 04, 2025: Final AI Capstone Project Proposal Due (7%)
+- Apr 11, 2025: Quiz 2: Machine Learning & Perceptrons (5%)
+- Apr 18, 2025: Read Chapter 7 - Deep Neural Networks & Transformers
+- Apr 25, 2025: Final Capstone Project Code & Report Due (15%)
+- May 06, 2025: Comprehensive Final Exam (20%)`
+            },
+            BIO204: {
+                courseCode: 'BIO 204',
+                year: '2025',
+                text: `BIO 204: CELLULAR & MOLECULAR BIOLOGY
+Spring 2025 Syllabus | Prof. Marcus Sterling
+
+LECTURE, READING & LAB SCHEDULE:
+- 2025-02-07: Reading: Alberts Chapter 1 & 2 - Cell Chemistry & Bioenergetics
+- 2025-02-14: Lab Report 1: Fluorescence Microscopy & Staining (6%)
+- 2025-02-21: Quiz 1: Macromolecules & Enzyme Kinetics (4%)
+- 2025-02-28: Reading: Chapter 4 - DNA Structure, Replication & Repair
+- 2025-03-07: Lab Report 2: PCR Amplification & Gel Electrophoresis (8%)
+- 2025-03-14: Midterm Exam I (20%)
+- 2025-03-24: Reading: Chapter 6 & 7 - Transcription & RNA Processing
+- 2025-04-02: Literature Review Paper Draft Due (10%)
+- 2025-04-09: Quiz 2: Cell Signaling Pathways & GPCRs (4%)
+- 2025-04-16: Lab Report 3: CRISPR-Cas9 Gene Knockout Assay (8%)
+- 2025-04-23: Midterm Exam II (15%)
+- 2025-05-01: Research Poster Presentation Project (10%)
+- 2025-05-09: Cumulative Final Exam (15%)`
+            },
+            HIST110: {
+                courseCode: 'HIST 110',
+                year: '2025',
+                text: `HIST 110: MODERN WORLD HISTORY (1750 – PRESENT)
+Department of History | Spring 2025
+
+WEEKLY READINGS, ESSAYS & EXAMS:
+- February 6, 2025: Read Primary Source Packet 1 - The Atlantic Revolutions
+- February 13, 2025: Short Response Essay 1: Industrialization & Labor (10%)
+- February 20, 2025: Map Quiz 1: 19th Century Empires (5%)
+- February 27, 2025: Read Chapter 5 - Imperialism in Asia & Africa
+- March 10, 2025: Primary Source Analysis Assignment 2 (10%)
+- March 18, 2025: Midterm Examination (20%)
+- March 27, 2025: Read Chapter 8 - The Great War & Interwar Crisis
+- April 03, 2025: Archival Research Project Outline & Bibliography (10%)
+- April 14, 2025: Quiz 2: Cold War Decolonization Movements (5%)
+- April 24, 2025: Final Archival Research Paper Due (20%)
+- May 08, 2025: Final Exam Essay & Identifications (20%)`
+            }
+        };
+
+        // --- 2. APPLICATION STATE ---
+        let extractedItems = [];     // Items currently in the Review Table
+        let dashboardItems = [];     // Items synced to the Personal Academic Dashboard
+        let currentReviewFilter = 'ALL';
+        let currentCalendarDate = new Date(2025, 1, 1); // Default Feb 2025 to match sample syllabi
+        let selectedCalendarDateStr = null;
+
+        // Category Styling Meta
+        const CATEGORY_STYLES = {
+            Exam: {
+                badge: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20',
+                dot: 'bg-rose-500',
+                calBg: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-l-2 border-rose-500'
+            },
+            Assignment: {
+                badge: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
+                dot: 'bg-amber-500',
+                calBg: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-l-2 border-amber-500'
+            },
+            Project: {
+                badge: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20',
+                dot: 'bg-purple-500',
+                calBg: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-l-2 border-purple-500'
+            },
+            Quiz: {
+                badge: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20',
+                dot: 'bg-cyan-500',
+                calBg: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-l-2 border-cyan-500'
+            },
+            Reading: {
+                badge: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
+                dot: 'bg-emerald-500',
+                calBg: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-l-2 border-emerald-500'
+            }
+        };
+
+        // --- 3. INITIALIZATION ---
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            setupDragAndDrop();
+            // Load CS 101 by default so the user sees immediate interactive value
+            loadSampleSyllabus('CS101', true);
+            syncToDashboard(true);
+        });
+
+        // --- 4. THEME & TAB NAVIGATION ---
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            lucide.createIcons();
+        }
+
+        function switchMainTab(tab) {
+            const viewConverter = document.getElementById('view-converter');
+            const viewDashboard = document.getElementById('view-dashboard');
+            const navConverter = document.getElementById('nav-converter');
+            const navDashboard = document.getElementById('nav-dashboard');
+
+            if (tab === 'converter') {
+                viewConverter.classList.remove('hidden');
+                viewDashboard.classList.add('hidden');
+                navConverter.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-sm';
+                navDashboard.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+            } else {
+                viewConverter.classList.add('hidden');
+                viewDashboard.classList.remove('hidden');
+                navDashboard.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-sm';
+                navConverter.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+                renderDashboard();
+            }
+            lucide.createIcons();
+        }
+
+        // --- 5. FILE UPLOAD & SAMPLE SYLLABUS LOADER ---
+        function setupDragAndDrop() {
+            const dropzone = document.getElementById('dropzone');
+            ['dragenter', 'dragover'].forEach(evt => {
+                dropzone.addEventListener(evt, e => {
+                    e.preventDefault();
+                    dropzone.classList.add('border-brand-500', 'bg-brand-50/40', 'dark:bg-brand-950/30');
+                });
+            });
+            ['dragleave', 'drop'].forEach(evt => {
+                dropzone.addEventListener(evt, e => {
+                    e.preventDefault();
+                    dropzone.classList.remove('border-brand-500', 'bg-brand-50/40', 'dark:bg-brand-950/30');
+                });
+            });
+            dropzone.addEventListener('drop', e => {
+                const files = e.dataTransfer.files;
+                if (files && files.length > 0) processUploadedFile(files[0]);
+            });
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) processUploadedFile(file);
+        }
+
+        function processUploadedFile(file) {
+            const pill = document.getElementById('uploaded-file-pill');
+            const nameSpan = document.getElementById('uploaded-file-name');
+            nameSpan.textContent = file.name;
+            pill.classList.remove('hidden');
+
+            const ext = file.name.split('.').pop().toLowerCase();
+            if (ext === 'txt' || ext === 'md' || ext === 'csv') {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    document.getElementById('syllabus-textarea').value = e.target.result;
+                    updateLineCount();
+                    extractSyllabusEvents();
+                    showToast(`Loaded & parsed ${file.name}`, 'success');
+                };
+                reader.readAsText(file);
+            } else {
+                // Simulated PDF / DOCX extraction fallback with realistic content
+                const courseGuess = file.name.replace(/\.[^/.]+$/, "").toUpperCase().slice(0, 10) || "COURSE 101";
+                document.getElementById('input-course-code').value = courseGuess;
+                document.getElementById('syllabus-textarea').value = `${courseGuess} — EXTRACTED DOCUMENT SYLLABUS (${file.name})
+- Feb 10, 2025: Read Chapter 1 & 2 - Course Foundations
+- Feb 18, 2025: Assignment 1: Core Concepts Analysis Due (10%)
+- Mar 04, 2025: Quiz 1: Unit 1 Assessment (5%)
+- Mar 18, 2025: Midterm Exam (25%)
+- Apr 08, 2025: Term Project Milestone & Presentation Due (20%)
+- Apr 22, 2025: Assignment 2: Case Study Synthesis (15%)
+- May 05, 2025: Final Comprehensive Exam (25%)`;
+                updateLineCount();
+                extractSyllabusEvents();
+                showToast(`Simulated document parser extracted schedule from ${file.name}`, 'success');
+            }
+        }
+
+        function loadSampleSyllabus(key, silent = false) {
+            const sample = SAMPLE_SYLLABI[key];
+            if (!sample) return;
+            document.getElementById('input-course-code').value = sample.courseCode;
+            document.getElementById('input-term-year').value = sample.year;
+            document.getElementById('syllabus-textarea').value = sample.text;
+            document.getElementById('uploaded-file-pill').classList.add('hidden');
+            updateLineCount();
+            extractSyllabusEvents(silent);
+        }
+
+        function clearInput() {
+            document.getElementById('syllabus-textarea').value = '';
+            document.getElementById('uploaded-file-pill').classList.add('hidden');
+            updateLineCount();
+            showToast('Cleared syllabus text input', 'info');
+        }
+
+        function updateLineCount() {
+            const text = document.getElementById('syllabus-textarea').value.trim();
+            const lines = text ? text.split('\n').length : 0;
+            document.getElementById('char-count').textContent = `${lines} line${lines === 1 ? '' : 's'}`;
+        }
+
+        // --- 6. SMART REGEX & HEURISTIC SYLLABUS EXTRACTION ENGINE ---
+        const MONTH_MAP = {
+            jan: '01', january: '01',
+            feb: '02', february: '02',
+            mar: '03', march: '03',
+            apr: '04', april: '04',
+            may: '05',
+            jun: '06', june: '06',
+            jul: '07', july: '07',
+            aug: '08', august: '08',
+            sep: '09', sept: '09', september: '09',
+            oct: '10', october: '10',
+            nov: '11', november: '11',
+            dec: '12', december: '12'
+        };
+
+        function parseDateFromLine(line, defaultYear) {
+            // 1. ISO Format: YYYY-MM-DD
+            const isoMatch = line.match(/\b(202\d)-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])\b/);
+            if (isoMatch) {
+                return { dateStr: `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`, matchedText: isoMatch[0] };
+            }
+
+            // 2. Month Name + Day (+ optional Year): e.g., "Feb 14, 2025", "March 10", "February 6, 2025"
+            const monthRegex = /\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s*(202\d))?\b/i;
+            const mMatch = line.match(monthRegex);
+            if (mMatch) {
+                const mKey = mMatch[1].toLowerCase().replace('.', '');
+                const month = MONTH_MAP[mKey] || '02';
+                const day = String(mMatch[2]).padStart(2, '0');
+                const year = mMatch[3] || defaultYear;
+                return { dateStr: `${year}-${month}-${day}`, matchedText: mMatch[0] };
+            }
+
+            // 3. Slash Date: MM/DD/YYYY or MM/DD
+            const slashMatch = line.match(/\b(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])(?:\/(202\d|\d{2}))?\b/);
+            if (slashMatch) {
+                const month = String(slashMatch[1]).padStart(2, '0');
+                const day = String(slashMatch[2]).padStart(2, '0');
+                let year = slashMatch[3] || defaultYear;
+                if (year.length === 2) year = '20' + year;
+                return { dateStr: `${year}-${month}-${day}`, matchedText: slashMatch[0] };
+            }
+
+            return null;
+        }
+
+        function detectCategory(text) {
+            const lower = text.toLowerCase();
+            if (/\b(midterm|final exam|examination|exam\b|test\b)/i.test(lower)) return 'Exam';
+            if (/\b(quiz|map quiz|pop quiz)/i.test(lower)) return 'Quiz';
+            if (/\b(project|capstone|poster|presentation|proposal|archival research|paper due)/i.test(lower)) return 'Project';
+            if (/\b(read|reading|chapter|ch\.|alberts|source packet)/i.test(lower)) return 'Reading';
+            return 'Assignment';
+        }
+
+        function detectWeight(text) {
+            // Match percentage like (20%) or 15%
+            const pctMatch = text.match(/(\d{1,3})\s*%/);
+            if (pctMatch) return `${pctMatch[1]}%`;
+
+            // Match points like (100 pts) or 50 points
+            const ptsMatch = text.match(/(\d{1,4})\s*(?:pts|points)/i);
+            if (ptsMatch) return `${ptsMatch[1]} pts`;
+
+            return '—';
+        }
+
+        function cleanEventTitle(line, matchedDateText) {
+            let cleaned = line.replace(matchedDateText, '');
+            // Remove leading bullet/week markers and colons
+            cleaned = cleaned.replace(/^[\s\-–—•*:]+/, '');
+            cleaned = cleaned.replace(/^(?:Week\s+\d+\s*[\(\):\-–]*\s*)/i, '');
+            // Remove trailing weight in parentheses e.g. (20%)
+            cleaned = cleaned.replace(/\(\s*\d{1,3}\s*%\s*\)/g, '');
+            cleaned = cleaned.replace(/\(\s*\d{1,4}\s*(?:pts|points)\s*\)/gi, '');
+            cleaned = cleaned.replace(/^[\s\-–—:]+|[\s\-–—:]+$/g, '').trim();
+            return cleaned || 'Scheduled Course Deliverable';
+        }
+
+        function extractSyllabusEvents(silent = false) {
+            const rawText = document.getElementById('syllabus-textarea').value;
+            const courseCode = document.getElementById('input-course-code').value.trim() || 'COURSE';
+            const defaultYear = document.getElementById('input-term-year').value || '2025';
+
+            const lines = rawText.split('\n');
+            const parsed = [];
+
+            lines.forEach((line, idx) => {
+                const trimmed = line.trim();
+                if (!trimmed || trimmed.length < 6) return;
+
+                const dateInfo = parseDateFromLine(trimmed, defaultYear);
+                if (dateInfo) {
+                    const category = detectCategory(trimmed);
+                    const weight = detectWeight(trimmed);
+                    const title = cleanEventTitle(trimmed, dateInfo.matchedText);
+
+                    parsed.push({
+                        id: 'item_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
+                        selected: true,
+                        completed: false,
+                        course: courseCode,
+                        title: title,
+                        category: category,
+                        date: dateInfo.dateStr,
+                        weight: weight
+                    });
+                }
+            });
+
+            // Sort chronologically
+            parsed.sort((a, b) => a.date.localeCompare(b.date));
+            extractedItems = parsed;
+
+            document.getElementById('review-course-badge').textContent = courseCode;
+            renderExtractedTable();
+
+            if (!silent) {
+                if (parsed.length > 0) {
+                    showToast(`Extracted ${parsed.length} dates & deliverables from ${courseCode}`, 'success');
+                } else {
+                    showToast('No dates detected. Try including dates like "Feb 14, 2025: Assignment 1"', 'warning');
+                }
+            }
+        }
+
+        // --- 7. RENDER & EDIT REVIEW TABLE ---
+        function setReviewFilter(category) {
+            currentReviewFilter = category;
+            document.querySelectorAll('.review-filter-btn').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.className = 'review-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-brand-600 text-white shadow-sm';
+                } else {
+                    btn.className = 'review-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
+                }
+            });
+            renderExtractedTable();
+        }
+
+        function renderExtractedTable() {
+            const tbody = document.getElementById('extracted-table-body');
+            const emptyState = document.getElementById('extracted-empty-state');
+            tbody.innerHTML = '';
+
+            // Update category counters
+            const counts = { ALL: extractedItems.length, Exam: 0, Assignment: 0, Project: 0, Quiz: 0, Reading: 0 };
+            let totalWeightPct = 0;
+            let selectedCount = 0;
+
+            extractedItems.forEach(item => {
+                if (counts[item.category] !== undefined) counts[item.category]++;
+                if (item.selected) {
+                    selectedCount++;
+                    const pct = parseFloat(item.weight);
+                    if (!isNaN(pct) && String(item.weight).includes('%')) {
+                        totalWeightPct += pct;
+                    }
+                }
+            });
+
+            Object.keys(counts).forEach(k => {
+                const el = document.getElementById(`count-${k}`);
+                if (el) el.textContent = counts[k];
+            });
+
+            document.getElementById('total-weight-pill').textContent = `${totalWeightPct}%`;
+            document.getElementById('selected-count-label').textContent = selectedCount;
+            document.getElementById('badge-extracted-count').textContent = extractedItems.length;
+
+            const filtered = currentReviewFilter === 'ALL'
+                ? extractedItems
+                : extractedItems.filter(i => i.category === currentReviewFilter);
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            filtered.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = `group hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition-colors ${!item.selected ? 'opacity-50' : ''}`;
+
+                const style = CATEGORY_STYLES[item.category] || CATEGORY_STYLES.Assignment;
+
+                tr.innerHTML = `
+                    <td class="py-2.5 pl-4 pr-2">
+                        <input type="checkbox" ${item.selected ? 'checked' : ''} onchange="updateItemField('${item.id}', 'selected', this.checked)" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500 cursor-pointer">
+                    </td>
+                    <td class="py-2.5 px-2">
+                        <input type="text" value="${escapeHtml(item.course)}" onchange="updateItemField('${item.id}', 'course', this.value)" class="w-20 px-2 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none">
+                    </td>
+                    <td class="py-2.5 px-2">
+                        <input type="text" value="${escapeHtml(item.title)}" onchange="updateItemField('${item.id}', 'title', this.value)" class="w-full px-2.5 py-1 rounded-lg text-xs sm:text-sm font-medium bg-transparent border border-transparent hover:border-slate-200 dark:hover:border-slate-700 focus:border-brand-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none">
+                    </td>
+                    <td class="py-2.5 px-2">
+                        <select onchange="updateItemField('${item.id}', 'category', this.value)" class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${style.badge} focus:outline-none cursor-pointer">
+                            ${['Exam', 'Assignment', 'Project', 'Quiz', 'Reading'].map(cat => `<option value="${cat}" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200" ${item.category === cat ? 'selected' : ''}>${cat}</option>`).join('')}
+                        </select>
+                    </td>
+                    <td class="py-2.5 px-2">
+                        <input type="date" value="${item.date}" onchange="updateItemField('${item.id}', 'date', this.value)" class="px-2 py-1 rounded-lg text-xs font-mono bg-slate-100/80 dark:bg-slate-800/80 border border-transparent focus:border-brand-500 focus:outline-none">
+                    </td>
+                    <td class="py-2.5 px-2">
+                        <input type="text" value="${escapeHtml(item.weight)}" onchange="updateItemField('${item.id}', 'weight', this.value)" class="w-16 px-2 py-1 rounded-lg text-xs font-semibold text-center bg-slate-100/80 dark:bg-slate-800/80 border border-transparent focus:border-brand-500 focus:outline-none">
+                    </td>
+                    <td class="py-2.5 pl-2 pr-4 text-right">
+                        <div class="flex items-center justify-end gap-1">
+                            <a href="${generateGoogleCalendarUrl(item)}" target="_blank" rel="noopener noreferrer" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-950/60 transition-colors" title="Quick-add to Google Calendar">
+                                <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                            </a>
+                            <button onclick="deleteExtractedItem('${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition-colors" title="Delete row">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            lucide.createIcons();
+        }
+
+        function updateItemField(id, field, value) {
+            const item = extractedItems.find(i => i.id === id);
+            if (item) {
+                item[field] = value;
+                renderExtractedTable();
+            }
+        }
+
+        function toggleSelectAll(checked) {
+            extractedItems.forEach(item => item.selected = checked);
+            renderExtractedTable();
+        }
+
+        function deleteExtractedItem(id) {
+            extractedItems = extractedItems.filter(i => i.id !== id);
+            renderExtractedTable();
+            showToast('Removed event from review list', 'info');
+        }
+
+        function addManualExtractedItem() {
+            const courseCode = document.getElementById('input-course-code').value.trim() || 'CS 101';
+            const newItem = {
+                id: 'item_' + Date.now(),
+                selected: true,
+                completed: false,
+                course: courseCode,
+                title: 'New Custom Assignment / Exam',
+                category: 'Assignment',
+                date: '2025-03-15',
+                weight: '10%'
+            };
+            extractedItems.unshift(newItem);
+            renderExtractedTable();
+            showToast('Added custom row — click any cell to edit', 'info');
+        }
+
+        // --- 8. SYNC TO PERSONAL ACADEMIC DASHBOARD ---
+        function syncToDashboard(silent = false) {
+            const selected = extractedItems.filter(i => i.selected);
+            if (selected.length === 0) {
+                showToast('Select at least 1 extracted item to sync', 'warning');
+                return;
+            }
+
+            // Merge by matching course + title + date so user can sync multiple different courses!
+            let addedCount = 0;
+            selected.forEach(item => {
+                const exists = dashboardItems.find(d => d.course === item.course && d.title === item.title && d.date === item.date);
+                if (!exists) {
+                    dashboardItems.push({ ...item });
+                    addedCount++;
+                } else {
+                    exists.category = item.category;
+                    exists.weight = item.weight;
+                }
+            });
+
+            dashboardItems.sort((a, b) => a.date.localeCompare(b.date));
+            document.getElementById('badge-dashboard-count').textContent = dashboardItems.length;
+
+            // Set calendar month to first item's month
+            if (dashboardItems.length > 0) {
+                const parts = dashboardItems[0].date.split('-');
+                currentCalendarDate = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, 1);
+            }
+
+            updateCourseFilterDropdown();
+            renderDashboard();
+
+            if (!silent) {
+                showToast(`Synced ${selected.length} events to your Academic Dashboard!`, 'success');
+            }
+        }
+
+        function syncAndGoToDashboard() {
+            syncToDashboard(true);
+            switchMainTab('dashboard');
+            showToast('Academic Dashboard updated with your syllabus schedule', 'success');
+        }
+
+        function updateCourseFilterDropdown() {
+            const select = document.getElementById('dashboard-course-filter');
+            const currentVal = select.value;
+            const courses = [...new Set(dashboardItems.map(i => i.course))];
+            select.innerHTML = `<option value="ALL">All Courses (${dashboardItems.length})</option>` +
+                courses.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+            if (courses.includes(currentVal)) select.value = currentVal;
+        }
+
+        // --- 9. PERSONAL ACADEMIC DASHBOARD RENDERING ---
+        function getFilteredDashboardItems() {
+            const courseFilter = document.getElementById('dashboard-course-filter').value;
+            if (courseFilter === 'ALL') return dashboardItems;
+            return dashboardItems.filter(i => i.course === courseFilter);
+        }
+
+        function renderDashboard() {
+            const items = getFilteredDashboardItems();
+
+            // 1. KPI Summary Metrics
+            const total = items.length;
+            const completed = items.filter(i => i.completed).length;
+            const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            document.getElementById('kpi-completion-rate').textContent = `${rate}%`;
+            document.getElementById('kpi-completion-fraction').textContent = `${completed} of ${total} tasks done`;
+            document.getElementById('kpi-progress-bar').style.width = `${rate}%`;
+
+            const majorAssessments = items.filter(i => (i.category === 'Exam' || i.category === 'Project') && !i.completed);
+            document.getElementById('kpi-exams-count').textContent = majorAssessments.length;
+            document.getElementById('kpi-next-exam-label').textContent = majorAssessments.length > 0
+                ? `Next: ${majorAssessments[0].course} ${majorAssessments[0].title} (${formatShortDate(majorAssessments[0].date)})`
+                : 'All major exams & projects completed!';
+
+            const uniqueCourses = [...new Set(dashboardItems.map(i => i.course))];
+            document.getElementById('kpi-courses-count').textContent = uniqueCourses.length;
+            document.getElementById('kpi-course-tags').innerHTML = uniqueCourses.map(c =>
+                `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400 border border-brand-200 dark:border-brand-800">${escapeHtml(c)}</span>`
+            ).join('');
+
+            // 2. Render Monthly Calendar
+            renderMonthlyCalendar(items);
+
+            // 3. Render Weekly Workload Heatmap & Peak Week KPI
+            renderWorkloadChart(items);
+
+            // 4. Render Upcoming Deadlines Timeline
+            renderUpcomingTimeline(items);
+
+            // 5. Render Master Checklist
+            renderDashboardChecklist();
+
+            lucide.createIcons();
+        }
+
+        function renderMonthlyCalendar(items) {
+            const year = currentCalendarDate.getFullYear();
+            const month = currentCalendarDate.getMonth();
+
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            document.getElementById('calendar-month-title').textContent = `${monthNames[month]} ${year}`;
+
+            const firstDayOfWeek = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            const grid = document.getElementById('calendar-grid');
+            grid.innerHTML = '';
+
+            // Leading blank cells
+            for (let i = 0; i < firstDayOfWeek; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'p-2 bg-slate-50/40 dark:bg-slate-950/30 min-h-[82px]';
+                grid.appendChild(emptyCell);
+            }
+
+            // Day cells
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const dayEvents = items.filter(i => i.date === dateStr);
+                const isSelected = selectedCalendarDateStr === dateStr;
+
+                const cell = document.createElement('div');
+                cell.onclick = () => inspectCalendarDay(dateStr);
+                cell.className = `p-1.5 sm:p-2 min-h-[84px] flex flex-col justify-between cursor-pointer transition-all hover:bg-brand-50/40 dark:hover:bg-brand-950/30 ${
+                    isSelected ? 'ring-2 ring-inset ring-brand-500 bg-brand-50/30 dark:bg-brand-950/40' : ''
+                }`;
+
+                const eventsHtml = dayEvents.slice(0, 3).map(ev => {
+                    const st = CATEGORY_STYLES[ev.category] || CATEGORY_STYLES.Assignment;
+                    return `<div class="px-1.5 py-0.5 rounded text-[10px] font-medium truncate ${st.calBg} ${ev.completed ? 'line-through opacity-50' : ''}" title="${escapeHtml(ev.course + ': ' + ev.title)}">
+                        ${escapeHtml(ev.title)}
+                    </div>`;
+                }).join('');
+
+                const moreHtml = dayEvents.length > 3
+                    ? `<div class="text-[10px] font-semibold text-slate-400 pl-1">+${dayEvents.length - 3} more</div>`
+                    : '';
+
+                cell.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold ${dayEvents.length > 0 ? 'text-brand-600 dark:text-brand-400 font-bold' : 'text-slate-500 dark:text-slate-400'}">${day}</span>
+                        ${dayEvents.length > 0 ? `<span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span>` : ''}
+                    </div>
+                    <div class="space-y-1 mt-1">
+                        ${eventsHtml}
+                        ${moreHtml}
+                    </div>
+                `;
+                grid.appendChild(cell);
+            }
+        }
+
+        function inspectCalendarDay(dateStr) {
+            selectedCalendarDateStr = dateStr;
+            const items = getFilteredDashboardItems();
+            renderMonthlyCalendar(items);
+
+            const dayEvents = items.filter(i => i.date === dateStr);
+            const heading = document.getElementById('selected-date-heading');
+            const container = document.getElementById('selected-date-events');
+
+            heading.textContent = formatLongDate(dateStr);
+            if (dayEvents.length === 0) {
+                container.innerHTML = `<span class="text-slate-400">No deliverables or readings scheduled on this date.</span>`;
+            } else {
+                container.innerHTML = `<div class="flex flex-wrap gap-2 mt-1">` + dayEvents.map(ev => {
+                    const st = CATEGORY_STYLES[ev.category] || CATEGORY_STYLES.Assignment;
+                    return `<div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg text-xs border ${st.badge}">
+                        <span class="font-bold">${escapeHtml(ev.course)}</span>
+                        <span>${escapeHtml(ev.title)}</span>
+                        ${ev.weight !== '—' ? `<span class="opacity-75">(${escapeHtml(ev.weight)})</span>` : ''}
+                    </div>`;
+                }).join('') + `</div>`;
+            }
+        }
+
+        function changeCalendarMonth(delta) {
+            currentCalendarDate = new Date(currentCalendarDate.getFullYear(), currentCalendarDate.getMonth() + delta, 1);
+            renderMonthlyCalendar(getFilteredDashboardItems());
+        }
+
+        function jumpToActiveMonth() {
+            const items = getFilteredDashboardItems();
+            if (items.length > 0) {
+                const parts = items[0].date.split('-');
+                currentCalendarDate = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, 1);
+                renderMonthlyCalendar(items);
+            }
+        }
+
+        function renderWorkloadChart(items) {
+            const container = document.getElementById('workload-chart-container');
+            container.innerHTML = '';
+
+            if (items.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">No syllabus items synced yet.</p>`;
+                document.getElementById('kpi-peak-week').textContent = '—';
+                document.getElementById('kpi-peak-details').textContent = '0 deliverables due';
+                return;
+            }
+
+            // Group items by Week start date (Monday of each week)
+            const weeksMap = {};
+            items.forEach(item => {
+                const d = new Date(item.date + 'T00:00:00');
+                if (isNaN(d)) return;
+                const day = d.getDay();
+                const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+                const weekStart = new Date(d.setDate(diff));
+                const key = weekStart.toISOString().slice(0, 10);
+
+                if (!weeksMap[key]) {
+                    weeksMap[key] = { count: 0, weightSum: 0, exams: 0, items: [] };
+                }
+                weeksMap[key].count++;
+                if (item.category === 'Exam' || item.category === 'Project') weeksMap[key].exams++;
+                const pct = parseFloat(item.weight);
+                if (!isNaN(pct)) weeksMap[key].weightSum += pct;
+                weeksMap[key].items.push(item);
+            });
+
+            const sortedWeeks = Object.keys(weeksMap).sort();
+            let maxCount = 1;
+            let peakWeekKey = sortedWeeks[0];
+
+            sortedWeeks.forEach(k => {
+                if (weeksMap[k].count > maxCount) {
+                    maxCount = weeksMap[k].count;
+                }
+                if (weeksMap[k].count > weeksMap[peakWeekKey].count ||
+                   (weeksMap[k].count === weeksMap[peakWeekKey].count && weeksMap[k].weightSum > weeksMap[peakWeekKey].weightSum)) {
+                    peakWeekKey = k;
+                }
+            });
+
+            // Update Peak Week KPI Card
+            if (peakWeekKey) {
+                const pw = weeksMap[peakWeekKey];
+                document.getElementById('kpi-peak-week').textContent = `Week of ${formatShortDate(peakWeekKey)}`;
+                document.getElementById('kpi-peak-details').textContent = `${pw.count} tasks (${pw.weightSum}% grade weight)`;
+            }
+
+            sortedWeeks.forEach((weekKey) => {
+                const w = weeksMap[weekKey];
+                const widthPct = Math.max(12, Math.round((w.count / maxCount) * 100));
+                const isHeavy = w.exams > 0 || w.weightSum >= 20 || w.count >= 3;
+                const barColor = isHeavy
+                    ? 'bg-gradient-to-r from-rose-500 to-amber-500'
+                    : 'bg-gradient-to-r from-brand-500 to-indigo-500';
+
+                const row = document.createElement('div');
+                row.className = 'space-y-1';
+                row.innerHTML = `
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-medium text-slate-700 dark:text-slate-300">Week of ${formatShortDate(weekKey)}</span>
+                        <div class="flex items-center gap-2">
+                            ${w.weightSum > 0 ? `<span class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">${w.weightSum}% weight</span>` : ''}
+                            <span class="text-[11px] font-bold px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800">${w.count} ${w.count === 1 ? 'task' : 'tasks'}</span>
+                        </div>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                        <div class="h-full rounded-full ${barColor}" style="width: ${widthPct}%"></div>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function renderUpcomingTimeline(items) {
+            const container = document.getElementById('upcoming-timeline-list');
+            container.innerHTML = '';
+
+            const pending = items.filter(i => !i.completed);
+            if (pending.length === 0) {
+                container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">All syllabus tasks completed!</div>`;
+                return;
+            }
+
+            pending.slice(0, 8).forEach(item => {
+                const st = CATEGORY_STYLES[item.category] || CATEGORY_STYLES.Assignment;
+                const card = document.createElement('div');
+                card.className = 'p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-brand-400/60 bg-slate-50/50 dark:bg-slate-800/40 flex items-center justify-between gap-3 transition-all';
+                card.innerHTML = `
+                    <div class="flex items-start gap-3 min-w-0">
+                        <input type="checkbox" ${item.completed ? 'checked' : ''} onchange="toggleDashboardTask('${item.id}')" class="mt-1 rounded border-slate-300 text-brand-600 focus:ring-brand-500 cursor-pointer">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200">${escapeHtml(item.course)}</span>
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded border ${st.badge}">${item.category}</span>
+                                ${item.weight !== '—' ? `<span class="text-[10px] font-bold text-brand-600 dark:text-brand-400">${escapeHtml(item.weight)}</span>` : ''}
+                            </div>
+                            <h4 class="font-semibold text-xs sm:text-sm text-slate-800 dark:text-slate-100 truncate mt-1">${escapeHtml(item.title)}</h4>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">${formatLongDate(item.date)}</p>
+                        </div>
+                    </div>
+                    <a href="${generateGoogleCalendarUrl(item)}" target="_blank" rel="noopener noreferrer" class="shrink-0 p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-brand-500 text-slate-600 dark:text-slate-300 hover:text-brand-600 transition-colors" title="Add to Google Calendar">
+                        <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                    </a>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderDashboardChecklist() {
+            const tbody = document.getElementById('dashboard-checklist-body');
+            tbody.innerHTML = '';
+
+            const query = (document.getElementById('dashboard-search').value || '').toLowerCase();
+            const statusFilter = document.getElementById('dashboard-status-filter').value;
+
+            const filtered = getFilteredDashboardItems().filter(item => {
+                if (statusFilter === 'PENDING' && item.completed) return false;
+                if (statusFilter === 'COMPLETED' && !item.completed) return false;
+                if (query && !item.title.toLowerCase().includes(query) && !item.course.toLowerCase().includes(query) && !item.category.toLowerCase().includes(query)) {
+                    return false;
+                }
+                return true;
+            });
+
+            filtered.forEach(item => {
+                const st = CATEGORY_STYLES[item.category] || CATEGORY_STYLES.Assignment;
+                const tr = document.createElement('tr');
+                tr.className = `hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors ${item.completed ? 'opacity-60 bg-slate-50/40 dark:bg-slate-900/40' : ''}`;
+                tr.innerHTML = `
+                    <td class="py-3 pl-5 pr-2">
+                        <input type="checkbox" ${item.completed ? 'checked' : ''} onchange="toggleDashboardTask('${item.id}')" class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                    </td>
+                    <td class="py-3 px-3">
+                        <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${escapeHtml(item.course)}</span>
+                    </td>
+                    <td class="py-3 px-3 font-medium ${item.completed ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">
+                        ${escapeHtml(item.title)}
+                    </td>
+                    <td class="py-3 px-3">
+                        <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold border ${st.badge}">${item.category}</span>
+                    </td>
+                    <td class="py-3 px-3 font-mono text-xs text-slate-600 dark:text-slate-300">
+                        ${formatShortDate(item.date)}
+                    </td>
+                    <td class="py-3 px-3 font-semibold text-xs text-brand-600 dark:text-brand-400">
+                        ${escapeHtml(item.weight)}
+                    </td>
+                    <td class="py-3 pl-3 pr-5 text-right">
+                        <a href="${generateGoogleCalendarUrl(item)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-brand-50 dark:bg-brand-950/80 text-brand-600 dark:text-brand-400 hover:bg-brand-100 transition-colors">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            <span>Add to GCal</span>
+                        </a>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            lucide.createIcons();
+        }
+
+        function toggleDashboardTask(id) {
+            const item = dashboardItems.find(i => i.id === id);
+            if (item) {
+                item.completed = !item.completed;
+                renderDashboard();
+            }
+        }
+
+        // --- 10. GOOGLE CALENDAR LINKS & .ICS EXPORT GENERATOR ---
+        function generateGoogleCalendarUrl(item) {
+            const dateClean = item.date.replace(/-/g, '');
+            // For all-day Google Calendar events, end date is exclusive (+1 day)
+            const startObj = new Date(item.date + 'T00:00:00');
+            const endObj = new Date(startObj);
+            endObj.setDate(endObj.getDate() + 1);
+            const endClean = endObj.toISOString().slice(0, 10).replace(/-/g, '');
+
+            const title = encodeURIComponent(`[${item.course}] ${item.title}`);
+            const details = encodeURIComponent(
+                `Course: ${item.course}\nCategory: ${item.category}\nGrade Weight: ${item.weight}\n\nExtracted via SyllabAI Syllabus-to-Calendar Converter.`
+            );
+            return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dateClean}/${endClean}&details=${details}`;
+        }
+
+        function openExportModal() {
+            const activeList = getExportableItems();
+            document.getElementById('modal-export-count').textContent = activeList.length;
+
+            const listContainer = document.getElementById('modal-gcal-links-list');
+            listContainer.innerHTML = '';
+
+            activeList.forEach(item => {
+                const st = CATEGORY_STYLES[item.category] || CATEGORY_STYLES.Assignment;
+                const row = document.createElement('div');
+                row.className = 'p-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50';
+                row.innerHTML = `
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-bold text-slate-500">${escapeHtml(item.course)}</span>
+                            <span class="text-[10px] font-semibold px-2 py-0.2 rounded border ${st.badge}">${item.category}</span>
+                            <span class="text-xs font-mono text-slate-400">${item.date}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm font-medium truncate mt-0.5">${escapeHtml(item.title)}</p>
+                    </div>
+                    <a href="${generateGoogleCalendarUrl(item)}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400 hover:bg-brand-600 hover:text-white transition-colors flex items-center gap-1.5">
+                        <span>Add to Google</span>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
+                `;
+                listContainer.appendChild(row);
+            });
+
+            const modal = document.getElementById('export-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeExportModal() {
+            const modal = document.getElementById('export-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function getExportableItems() {
+            const selected = extractedItems.filter(i => i.selected);
+            return selected.length > 0 ? selected : dashboardItems;
+        }
+
+        function downloadICSFile() {
+            const items = getExportableItems();
+            if (items.length === 0) {
+                showToast('No events available to export', 'warning');
+                return;
+            }
+
+            let icsLines = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//SyllabAI//Syllabus-to-Calendar Converter//EN',
+                'CALSCALE:GREGORIAN',
+                'METHOD:PUBLISH'
+            ];
+
+            const nowStamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+            items.forEach(item => {
+                const startClean = item.date.replace(/-/g, '');
+                const startObj = new Date(item.date + 'T00:00:00');
+                const endObj = new Date(startObj);
+                endObj.setDate(endObj.getDate() + 1);
+                const endClean = endObj.toISOString().slice(0, 10).replace(/-/g, '');
+
+                const summary = `[${item.course}] ${item.title} (${item.category})`;
+                const description = `Course: ${item.course}\\nCategory: ${item.category}\\nWeight: ${item.weight}\\nGenerated by SyllabAI`;
+
+                icsLines.push(
+                    'BEGIN:VEVENT',
+                    `UID:${item.id}@syllabai.app`,
+                    `DTSTAMP:${nowStamp}`,
+                    `DTSTART;VALUE=DATE:${startClean}`,
+                    `DTEND;VALUE=DATE:${endClean}`,
+                    `SUMMARY:${summary}`,
+                    `DESCRIPTION:${description}`,
+                    'BEGIN:VALARM',
+                    'TRIGGER:-PT24H',
+                    'ACTION:DISPLAY',
+                    `DESCRIPTION:Reminder: ${summary} is due tomorrow`,
+                    'END:VALARM',
+                    'END:VEVENT'
+                );
+            });
+
+            icsLines.push('END:VCALENDAR');
+
+            const blob = new Blob([icsLines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `SyllabAI_Academic_Schedule.ics`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast(`Downloaded .ICS calendar file with ${items.length} events!`, 'success');
+        }
+
+        // --- 11. UTILITY HELPERS ---
+        function formatShortDate(dateStr) {
+            const d = new Date(dateStr + 'T00:00:00');
+            if (isNaN(d)) return dateStr;
+            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function formatLongDate(dateStr) {
+            const d = new Date(dateStr + 'T00:00:00');
+            if (isNaN(d)) return dateStr;
+            return d.toLocaleDateString('en-US', { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' });
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-emerald-500',
+                info: 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-brand-500',
+                warning: 'bg-rose-600 text-white border-rose-400'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl border-l-4 text-xs font-semibold flex items-center gap-2.5 transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+    </script>
+</body>
+</html>

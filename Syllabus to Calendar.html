@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Syllabus to Calendar</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f6f1;--surface:#fff;--ink:#1b2540;--muted:#5d667d;--line:#dcdfe6;--hl:#ffe55c;--exam:#c2410c;--asg:#1d4ed8;--read:#0f766e;--oth:#6b7280;--accent:#1b2540;--accent-ink:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141f;--surface:#181e2e;--ink:#eef0f6;--muted:#9aa3b8;--line:#2a3247;--hl:#a88f00;--exam:#fb923c;--asg:#7aa2ff;--read:#4fd1c5;--oth:#9ca3af;--accent:#ffe55c;--accent-ink:#1b2540}}
+:root[data-theme="dark"]{--bg:#10141f;--surface:#181e2e;--ink:#eef0f6;--muted:#9aa3b8;--line:#2a3247;--hl:#a88f00;--exam:#fb923c;--asg:#7aa2ff;--read:#4fd1c5;--oth:#9ca3af;--accent:#ffe55c;--accent-ink:#1b2540}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 18px 64px}
+h1,h2{font-family:"Newsreader",Georgia,serif;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(2.2rem,6vw,3.6rem);line-height:1.05;max-width:16ch}
+h1 mark{background:linear-gradient(transparent 55%,var(--hl) 55%);color:inherit;padding:0 .1em}
+.lede{color:var(--muted);max-width:56ch;margin:14px 0 28px}
+h2{font-size:1.4rem;margin-bottom:10px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label{font-size:.85rem;color:var(--muted);display:block;margin-bottom:4px}
+input[type=text],input[type=number],textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 11px}
+textarea{min-height:220px;resize:vertical;font-size:.92rem}
+:focus-visible{outline:2px solid var(--asg);outline-offset:2px}
+button,.btn{font:inherit;font-weight:600;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-block}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.small,.btn.small{padding:5px 10px;font-size:.82rem}
+.grid{display:grid;gap:16px;grid-template-columns:1fr 1fr}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0}
+@media(max-width:620px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{border-left:3px solid var(--ink);padding:2px 0 2px 12px}
+.stat b{font:700 1.9rem "Newsreader",serif;display:block;line-height:1.1}
+.stat span{font-size:.85rem;color:var(--muted)}
+.next{border-left:4px solid var(--hl);background:var(--surface);border-radius:0 10px 10px 0;padding:14px 16px;margin-bottom:18px;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.src{white-space:pre-wrap;font-size:.85rem;max-height:260px;overflow:auto;color:var(--muted)}
+.src mark{background:var(--hl);color:var(--ink);border-radius:2px;padding:0 2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.chip{border-radius:99px;padding:4px 12px;font-size:.85rem}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.week{font:600 .9rem "Instrument Sans";color:var(--muted);margin:20px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.ev{display:grid;grid-template-columns:auto 56px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ev.done .t{text-decoration:line-through;opacity:.5}
+.d{font:700 1.1rem "Newsreader",serif;text-align:center;line-height:1.1}
+.d small{display:block;font:500 .72rem "Instrument Sans";color:var(--muted)}
+.tag{font-size:.75rem;font-weight:600;margin-right:6px}
+.tag.exam{color:var(--exam)}.tag.assignment{color:var(--asg)}.tag.reading{color:var(--read)}.tag.other{color:var(--oth)}
+.ev .t{overflow-wrap:anywhere}
+.ev .meta{font-size:.8rem;color:var(--muted)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:560px){.ev{grid-template-columns:auto 48px 1fr}.acts{grid-column:3;justify-content:flex-start}}
+.empty{color:var(--muted);padding:24px 0}
+#msg{font-size:.9rem;color:var(--muted);min-height:1.4em;margin-top:8px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span>Syllabus to Calendar</span><button class="small" id="theme" aria-label="Toggle dark mode">Dark / light</button></div>
+  <h1>Paste your syllabus. Get your <mark>semester</mark>.</h1>
+  <p class="lede">Every due date, exam and reading in one list. Add each to Google Calendar in a click, or copy the whole set as a calendar file. Everything runs in your browser; your syllabus never leaves this page.</p>
+
+  <section class="panel" aria-label="Input">
+    <div class="row" style="margin-bottom:12px">
+      <div style="flex:2;min-width:180px"><label for="course">Course name</label><input type="text" id="course" placeholder="e.g. BIO 201"></div>
+      <div style="flex:1;min-width:110px"><label for="year">Year (when dates omit it)</label><input type="number" id="year" value="2026" min="2000" max="2100"></div>
+    </div>
+    <label for="txt">Syllabus text</label>
+    <textarea id="txt" placeholder="Paste the schedule section here. Dates like “Sept 12”, “9/12”, or “October 3, 2026” are recognized."></textarea>
+    <div class="row" style="margin-top:12px">
+      <button class="primary" id="go">Extract dates</button>
+      <label class="btn" for="file" style="margin:0">Upload .txt or .md</label>
+      <input type="file" id="file" accept=".txt,.md,.text,.csv" hidden>
+      <button id="sample">Try a sample</button>
+      <button id="clear">Clear all</button>
+    </div>
+    <div id="msg" role="status">PDFs and Word files: copy the text out and paste it above.</div>
+  </section>
+
+  <section id="dash" hidden style="margin-top:30px">
+    <h2>Your dashboard</h2>
+    <div class="stats" id="stats"></div>
+    <div id="next"></div>
+    <div class="grid">
+      <div>
+        <div class="row" style="justify-content:space-between"><h2 style="margin:0">Schedule</h2>
+          <div class="row"><button class="small" id="copyics">Copy .ics file text</button></div></div>
+        <div class="chips" id="chips" role="group" aria-label="Filter by type"></div>
+        <div id="list"></div>
+      </div>
+      <div>
+        <h2>Where dates were found</h2>
+        <div class="panel src" id="src"></div>
+        <p class="meta" style="font-size:.82rem;color:var(--muted)">Check the highlights. If a date was missed or misread, edit the text above and extract again. Paste the copied .ics text into a file ending in .ics, then import it in Google Calendar under Settings, Import &amp; export.</p>
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+(function(){
+var MON='jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
+var DATE_RE='\\b(?:('+MON+')\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s*(\\d{4}))?|(\\d{1,2})\\/(\\d{1,2})(?:\\/(\\d{2,4}))?)\\b';
+var TIME_RE=/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i;
+var MN=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+var KEY='syl2cal.v1';
+var $=function(i){return document.getElementById(i)};
+var S={events:[],course:'',year:2026,src:'',filter:'all'};
+var SAMPLE='BIO 201: Cell Biology, Fall 2026\n\nWeek 1\nSept 8 - Read Chapter 1 (pp. 1-32)\nSept 10 - Lab safety quiz due by 11:59 PM\nWeek 2\nSept 15 - Reading: Chapter 2, Membranes\nSept 17 - Problem Set 1 due at 5 PM\nWeek 4\n9/29 - Lab Report 1 submitted online\nOct 1 - Quiz 1 in class\nWeek 6\nOct 15 - Midterm Exam, 10:00 AM, Room 204\nWeek 9\nNov 3 - Research paper outline due\nNov 5 - Read Chapters 9-10\nWeek 14\nDec 3 - Final project presentation\nDec 11, 2026 - Final Exam 2:00 PM';
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.events)S=Object.assign(S,o)}}catch(e){}}
+function pad(n){return n<10?'0'+n:''+n}
+function iso(y,m,d){return y+'-'+pad(m)+'-'+pad(d)}
+function validDate(y,m,d){var t=new Date(y,m-1,d);return t.getFullYear()===y&&t.getMonth()===m-1&&t.getDate()===d}
+function classify(s){
+  s=s.toLowerCase();
+  if(/\b(exam|midterm|final|quiz|test)\b/.test(s))return'exam';
+  if(/\b(read|reading|chapter|chapters|ch\.|pp\.|pages)\b/.test(s))return'reading';
+  if(/\b(due|assignment|homework|hw|essay|paper|project|submit|submitted|problem set|pset|lab|report|presentation|draft|outline|discussion)\b/.test(s))return'assignment';
+  return'other';
+}
+function parse(text,year){
+  var out=[],lines=text.split(/\r?\n/);
+  lines.forEach(function(line){
+    var re=new RegExp(DATE_RE,'gi'),m;
+    var type=classify(line);
+    while((m=re.exec(line))){
+      var y,mo,d;
+      if(m[1]){mo=MN.indexOf(m[1].slice(0,3).toLowerCase())+1;d=+m[2];y=m[3]?+m[3]:year}
+      else{mo=+m[4];d=+m[5];y=m[6]?(+m[6]<100?2000+ +m[6]:+m[6]):year}
+      if(!validDate(y,mo,d))continue;
+      var rest=line.replace(m[0],' ');
+      var tm=rest.match(TIME_RE),time='';
+      if(tm){var h=+tm[1]%12;if(/pm/i.test(tm[3]))h+=12;time=pad(h)+':'+pad(+(tm[2]||0));rest=rest.replace(tm[0],' ')}
+      var title=rest.replace(/^\s*week\s*\d+\s*[:\-–—]?/i,'').replace(/\b(by|at|due)\s*$/i,'').replace(/^[\s\-–—:|,•*]+|[\s\-–—:|,•*]+$/g,'').replace(/\s{2,}/g,' ');
+      if(!title)title={exam:'Exam',reading:'Reading',assignment:'Assignment',other:'Event'}[type];
+      if(title.length>110)title=title.slice(0,107)+'...';
+      out.push({id:iso(y,mo,d)+'|'+title,date:iso(y,mo,d),time:time,title:title,type:type,done:false});
+    }
+  });
+  var seen={};
+  return out.filter(function(e){if(seen[e.id])return false;seen[e.id]=1;return true}).sort(function(a,b){return(a.date+a.time)<(b.date+b.time)?-1:1});
+}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function today(){var n=new Date();return iso(n.getFullYear(),n.getMonth()+1,n.getDate())}
+function dobj(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function days(s){return Math.round((dobj(s)-dobj(today()))/864e5)}
+function fmt(s){return dobj(s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}
+function mondayOf(s){var d=dobj(s),k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return iso(d.getFullYear(),d.getMonth()+1,d.getDate())}
+function title(e){return(S.course?S.course+': ':'')+e.title}
+function gcal(e){
+  var a=e.date.replace(/-/g,''),dt;
+  if(e.time){var t=e.time.replace(':','')+'00';var end=pad((+e.time.slice(0,2)+1)%24)+e.time.slice(3)+'00';dt=a+'T'+t+'/'+a+'T'+end}
+  else{var n=dobj(e.date);n.setDate(n.getDate()+1);dt=a+'/'+n.getFullYear()+pad(n.getMonth()+1)+pad(n.getDate())}
+  return'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title(e))+'&dates='+dt+'&details='+encodeURIComponent(e.type+' (from syllabus)');
+}
+function ics(){
+  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Syllabus to Calendar//EN'];
+  S.events.forEach(function(e,i){
+    var a=e.date.replace(/-/g,''),n=dobj(e.date);n.setDate(n.getDate()+1);
+    L.push('BEGIN:VEVENT','UID:'+a+'-'+i+'@syllabus-to-calendar','DTSTAMP:'+today().replace(/-/g,'')+'T000000Z','SUMMARY:'+title(e).replace(/[,;]/g,' '));
+    if(e.time){var t=e.time.replace(':','')+'00';L.push('DTSTART:'+a+'T'+t,'DTEND:'+a+'T'+pad((+e.time.slice(0,2)+1)%24)+e.time.slice(3)+'00')}
+    else L.push('DTSTART;VALUE=DATE:'+a,'DTEND;VALUE=DATE:'+n.getFullYear()+pad(n.getMonth()+1)+pad(n.getDate()));
+    L.push('END:VEVENT');
+  });
+  L.push('END:VCALENDAR');return L.join('\r\n');
+}
+function highlight(){
+  var re=new RegExp(DATE_RE,'gi'),t=S.src,o='',last=0,m;
+  while((m=re.exec(t))){var ok=m[1]?true:validDate(m[6]?2000:S.year,+m[4],+m[5]);o+=esc(t.slice(last,m.index))+(ok?'<mark>'+esc(m[0])+'</mark>':esc(m[0]));last=m.index+m[0].length}
+  return o+esc(t.slice(last));
+}
+function render(){
+  $('dash').hidden=!S.events.length;
+  if(!S.events.length)return;
+  var ev=S.events,t=today(),up=ev.filter(function(e){return!e.done&&e.date>=t});
+  var wk=up.filter(function(e){return days(e.date)<=7}).length;
+  var ex=up.filter(function(e){return e.type==='exam'}).length;
+  var pct=Math.round(ev.filter(function(e){return e.done}).length/ev.length*100);
+  $('stats').innerHTML=[[ev.length,'dates found'],[wk,'due in next 7 days'],[ex,'exams ahead'],[pct+'%','marked done']].map(function(s){return'<div class="stat"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>'}).join('');
+  var nx=up[0];
+  $('next').innerHTML=nx?'<div class="meta" style="font-size:.85rem;color:var(--muted)">Up next</div><div style="font:600 1.2rem Newsreader,serif">'+esc(nx.title)+'</div><div class="meta">'+fmt(nx.date)+(nx.time?' at '+nx.time:'')+' · '+(days(nx.date)===0?'today':days(nx.date)+' days away')+'</div>':'<div class="meta">Nothing upcoming. Every date is either past or marked done.</div>';
+  var types=['all','exam','assignment','reading','other'];
+  $('chips').innerHTML=types.map(function(k){return'<button class="chip small" data-f="'+k+'" aria-pressed="'+(S.filter===k)+'">'+(k==='all'?'All':k[0].toUpperCase()+k.slice(1)+(k==='reading'?'s':k==='other'?'':'s'))+'</button>'}).join('');
+  var shown=ev.filter(function(e){return S.filter==='all'||e.type===S.filter});
+  var h='',cur='';
+  shown.forEach(function(e){
+    var w=mondayOf(e.date);
+    if(w!==cur){cur=w;h+='<div class="week">Week of '+fmt(w)+'</div>'}
+    var d=dobj(e.date);
+    h+='<div class="ev'+(e.done?' done':'')+'"><input type="checkbox" data-id="'+esc(e.id)+'" '+(e.done?'checked':'')+' aria-label="Mark done: '+esc(e.title)+'">'
+    +'<div class="d">'+d.getDate()+'<small>'+d.toLocaleDateString(undefined,{month:'short'})+'</small></div>'
+    +'<div><div class="t"><span class="tag '+e.type+'">'+e.type+'</span>'+esc(e.title)+'</div><div class="meta">'+d.toLocaleDateString(undefined,{weekday:'long'})+(e.time?', '+e.time:', all day')+'</div></div>'
+    +'<div class="acts"><a class="btn small" target="_blank" rel="noopener" href="'+gcal(e)+'">Add to Google Calendar</a><button class="small" data-del="'+esc(e.id)+'" aria-label="Remove">Remove</button></div></div>';
+  });
+  $('list').innerHTML=h||'<div class="empty">No dates of this type.</div>';
+  $('src').innerHTML=highlight();
+}
+function extract(){
+  var txt=$('txt').value;
+  S.course=$('course').value.trim();S.year=+$('year').value||2026;S.src=txt;
+  var found=parse(txt,S.year);
+  var prev={};S.events.forEach(function(e){prev[e.id]=e.done});
+  found.forEach(function(e){if(prev[e.id])e.done=true});
+  S.events=found;S.filter='all';
+  $('msg').textContent=found.length?'Found '+found.length+' dated items.':'No dates found. Try formats like “Sept 12”, “9/12”, or “October 3, 2026”.';
+  save();render();
+  if(found.length)$('dash').scrollIntoView({behavior:'smooth'});
+}
+$('go').onclick=extract;
+$('sample').onclick=function(){$('txt').value=SAMPLE;$('course').value='BIO 201';extract()};
+$('clear').onclick=function(){S={events:[],course:'',year:S.year,src:'',filter:'all'};$('txt').value='';$('course').value='';$('msg').textContent='Cleared.';save();render()};
+$('file').onchange=function(ev){
+  var f=ev.target.files[0];if(!f)return;
+  var r=new FileReader();r.onload=function(){$('txt').value=r.result;if(!$('course').value)$('course').value=f.name.replace(/\.[^.]+$/,'');extract()};r.readAsText(f);
+};
+$('chips').onclick=function(ev){var f=ev.target.getAttribute('data-f');if(f){S.filter=f;render()}};
+$('list').onclick=function(ev){
+  var id=ev.target.getAttribute('data-del');
+  if(id){S.events=S.events.filter(function(e){return e.id!==id});save();render()}
+};
+$('list').onchange=function(ev){
+  var id=ev.target.getAttribute('data-id');
+  S.events.forEach(function(e){if(e.id===id)e.done=ev.target.checked});save();render();
+};
+$('copyics').onclick=function(){
+  var s=ics();
+  try{navigator.clipboard.writeText(s).then(function(){$('msg').textContent='Copied. Paste into a file named semester.ics and import it into Google Calendar.'},function(){fallback(s)})}catch(e){fallback(s)}
+};
+function fallback(s){$('txt').value=s;$('txt').select();$('msg').textContent='Clipboard blocked. The .ics text is in the box above; copy it from there.'}
+$('theme').onclick=function(){
+  var r=document.documentElement,dark=getComputedStyle(r).getPropertyValue('--bg').trim()==='#10141f';
+  r.setAttribute('data-theme',dark?'light':'dark');
+};
+load();
+if(S.events.length){$('txt').value=S.src;$('course').value=S.course;$('year').value=S.year;render()}
+})();
+</script>
+</body>
+</html>
